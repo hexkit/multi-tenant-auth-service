@@ -14,7 +14,7 @@ import { mailClientOptionsSymbol } from '../../nodemailer/models/mailClientOptio
 import { transporterSymbol } from '../../nodemailer/models/transporterSymbol.js';
 import { type MailModuleOptions } from '../models/MailModuleOptions.js';
 
-export class MailModule extends ContainerModule {
+export class MailContainerModule extends ContainerModule {
   constructor(options: MailModuleOptions) {
     super((containerModuleOptions: ContainerModuleLoadOptions): void => {
       containerModuleOptions

@@ -12,7 +12,7 @@ import { UserPrismaFindManyArgsFromUserFindQueryBuilder } from '../../../../user
 import { UserPrismaUpdateManyArgsDataFromUserSetQueryBuilder } from '../../../../user/adapter/prisma/builders/UserPrismaUpdateManyArgsDataFromUserSetQueryBuilder.js';
 import { UserPrismaUpdateManyArgsFromUserUpdateQueryBuilder } from '../../../../user/adapter/prisma/builders/UserPrismaUpdateManyArgsFromUserUpdateQueryBuilder.js';
 
-export class PrismaModule extends ContainerModule {
+export class PrismaContainerModule extends ContainerModule {
   constructor() {
     super((options: ContainerModuleLoadOptions) => {
       options

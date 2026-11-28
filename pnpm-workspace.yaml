@@ -3,6 +3,7 @@ packages:
   - packages/backend/libraries/*
   - packages/backend/tools/*
   - packages/libraries/*
+  - packages/backend/services/*
 
 allowBuilds:
   '@prisma/engines': true

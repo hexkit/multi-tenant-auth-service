@@ -8,7 +8,7 @@ import { type AppBetterAuthOptions } from '../../betterAuth/models/AppBetterAuth
 import { type BetterAuth } from '../../betterAuth/models/BetterAuth.js';
 import { betterAuthServiceIdentifier } from '../models/betterAuthServiceIdentifier.js';
 
-export class BetterAuthModule extends ContainerModule {
+export class BetterAuthContainerModule extends ContainerModule {
   constructor() {
     super((containerModuleLoadOptions: ContainerModuleLoadOptions) => {
       containerModuleLoadOptions
