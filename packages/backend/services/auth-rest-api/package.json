@@ -57,7 +57,7 @@
   "scripts": {
     "build": "tsc",
     "build:clean": "rimraf lib",
-    "db:schemas:generate": "node ./lib/app/scripts/betterAuthInstance.mjs",
+    "db:schemas:generate": "node ./lib/app/scripts/generateBetterAuthPrismaSchema.mjs",
     "format": "oxfmt --write ./src",
     "lint": "oxlint ./src",
     "prebuild": "pnpm run build:clean",

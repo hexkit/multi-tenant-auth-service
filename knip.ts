@@ -39,8 +39,12 @@ export default {
       ],
       ignoreFiles: ["prisma.config.ts"],
     },
-    "packages/backend/libraries/*": defaultWorkspaceProjectConfig,
     "packages/backend/tools/*": defaultWorkspaceProjectConfig,
+    "packages/backend/services/*": defaultWorkspaceProjectConfig,
+    "packages/backend/services/auth-rest-api": {
+      ...defaultWorkspaceProjectConfig,
+      entry: [...defaultWorkspaceProjectConfig.entry, "src/app/scripts/**/*.mts"],
+    },
     "packages/libraries/*": defaultWorkspaceProjectConfig,
   },
 } satisfies KnipConfig;
