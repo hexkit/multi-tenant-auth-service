@@ -1,3 +1,4 @@
+import { injectPrismaClient } from '@inversifyjs/prisma';
 import { type FindManyUsersOutputPort } from '@multi-tenant-auth-service/auth-application';
 import {
   type User,
@@ -7,7 +8,7 @@ import { inject, injectable } from 'inversify';
 
 import {
   type Prisma,
-  PrismaClient,
+  type PrismaClient,
   type User as PrismaUser,
 } from '../../../../../generated/index.js';
 import type * as runtime from '../../../../../generated/runtime/client.js';
@@ -26,7 +27,7 @@ export class FindManyUsersPrismaAdapter
   implements FindManyUsersOutputPort
 {
   constructor(
-    @inject(PrismaClient)
+    @injectPrismaClient
     client: PrismaClient,
     @inject(UserFromUserPrismaBuilder)
     userFromUserPrismaBuilder: UserFromUserPrismaBuilder,

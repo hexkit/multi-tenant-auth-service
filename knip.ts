@@ -30,17 +30,20 @@ export default {
     "packages/backend/apps/*/*": defaultWorkspaceProjectConfig,
     "packages/backend/apps/auth/prisma-adapter": {
       ...defaultWorkspaceProjectConfig,
-      entry: [...defaultWorkspaceProjectConfig.entry, "generated/**/*.js"],
+      entry: [...defaultWorkspaceProjectConfig.entry, "generated/**/*.js", "src/bin/**/*.ts"],
       ignoreDependencies: [
         ...defaultWorkspaceProjectConfig.ignoreDependencies,
-        "@prisma/adapter-pg",
         "@prisma/client",
         "dotenv",
       ],
       ignoreFiles: ["prisma.config.ts"],
     },
-    "packages/backend/libraries/*": defaultWorkspaceProjectConfig,
     "packages/backend/tools/*": defaultWorkspaceProjectConfig,
+    "packages/backend/services/*": defaultWorkspaceProjectConfig,
+    "packages/backend/services/auth-rest-api": {
+      ...defaultWorkspaceProjectConfig,
+      entry: [...defaultWorkspaceProjectConfig.entry, "src/app/scripts/**/*.mts"],
+    },
     "packages/libraries/*": defaultWorkspaceProjectConfig,
   },
 } satisfies KnipConfig;

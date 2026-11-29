@@ -1,10 +1,11 @@
 import { type Builder } from '@hexkit/patterns';
+import { injectPrismaClient } from '@inversifyjs/prisma';
 import {
   type FindManyUsersOutputPort,
   findManyUsersOutputPortSymbol,
 } from '@multi-tenant-auth-service/auth-application';
 import { type User } from '@multi-tenant-auth-service/auth-domain';
-import { PrismaClient } from '@multi-tenant-auth-service/auth-prisma-adapter';
+import { type PrismaClient } from '@multi-tenant-auth-service/auth-prisma-adapter';
 import {
   type MailDeliveryOutputPort,
   mailDeliveryOutputPortSymbol,
@@ -34,6 +35,7 @@ export class BetterAuthOptionsFromEnvBuilder implements Builder<AppBetterAuthOpt
   readonly #findManyUsersOutputPort: FindManyUsersOutputPort;
   readonly #mailDeliveryOutputPort: MailDeliveryOutputPort;
   readonly #mailDeliveryOptionsFromSendOtpMailOptionsBuilder: MailDeliveryOptionsFromSendOtpMailOptionsBuilder;
+  readonly #prismaClient: PrismaClient;
 
   constructor(
     @inject(findManyUsersOutputPortSymbol)
@@ -42,16 +44,19 @@ export class BetterAuthOptionsFromEnvBuilder implements Builder<AppBetterAuthOpt
     mailDeliveryOutputPort: MailDeliveryOutputPort,
     @inject(MailDeliveryOptionsFromSendOtpMailOptionsBuilder)
     mailDeliveryOptionsFromSendOtpMailOptionsBuilder: MailDeliveryOptionsFromSendOtpMailOptionsBuilder,
+    @injectPrismaClient
+    prismaClient: PrismaClient,
   ) {
     this.#findManyUsersOutputPort = findManyUsersOutputPort;
     this.#mailDeliveryOutputPort = mailDeliveryOutputPort;
     this.#mailDeliveryOptionsFromSendOtpMailOptionsBuilder =
       mailDeliveryOptionsFromSendOtpMailOptionsBuilder;
+    this.#prismaClient = prismaClient;
   }
 
   public build(): AppBetterAuthOptions {
     const options: AppBetterAuthOptions = {
-      database: prismaAdapter(new PrismaClient(), {
+      database: prismaAdapter(this.#prismaClient, {
         provider: 'postgresql',
       }),
       emailAndPassword: {
