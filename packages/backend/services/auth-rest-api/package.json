@@ -11,6 +11,7 @@
     "@inversifyjs/foundation-typescript-config": "0.2.1",
     "@types/node": "26.6.11",
     "@vitest/coverage-v8": "5.1.2",
+    "auth": "1.7.28",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
     "oxlint-tsgolint": "7.0.2009",
@@ -56,6 +57,7 @@
   "scripts": {
     "build": "tsc",
     "build:clean": "rimraf lib",
+    "db:schemas:generate": "node ./lib/app/scripts/betterAuthInstance.mjs",
     "format": "oxfmt --write ./src",
     "lint": "oxlint ./src",
     "prebuild": "pnpm run build:clean",

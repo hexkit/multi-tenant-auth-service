@@ -1,0 +1,58 @@
+import {
+  type BetterAuth,
+  BetterAuthHonoContainerModule,
+} from '@inversifyjs/http-better-auth';
+import {
+  type AppBetterAuthOptions,
+  BetterAuthContainerModule,
+  betterAuthServiceIdentifier,
+} from '@multi-tenant-auth-service/auth-better-auth-adapter';
+import {
+  EnvContainerModule,
+  type Environment,
+  EnvironmentService,
+} from '@multi-tenant-auth-service/auth-env';
+import { MailContainerModule } from '@multi-tenant-auth-service/auth-nodemailer-adapter';
+import { PrismaContainerModule } from '@multi-tenant-auth-service/auth-prisma-adapter';
+import { type MailClientOptions } from '@multi-tenant-auth-service/mail-application';
+import { Container } from 'inversify';
+
+export async function buildContainer(): Promise<Container> {
+  const container = new Container();
+
+  await container.loadAsync(
+    new BetterAuthContainerModule(),
+    new BetterAuthHonoContainerModule<
+      AppBetterAuthOptions,
+      (
+        betterAuthService: BetterAuth<AppBetterAuthOptions>,
+      ) => BetterAuth<AppBetterAuthOptions>
+    >(
+      '',
+      (
+        betterAuthService: BetterAuth<AppBetterAuthOptions>,
+      ): BetterAuth<AppBetterAuthOptions> => betterAuthService,
+      [betterAuthServiceIdentifier],
+    ),
+    new EnvContainerModule(),
+    new MailContainerModule({
+      inject: [EnvironmentService],
+      useFactory: (service: EnvironmentService): MailClientOptions => {
+        const env: Environment = service.getEnvironment();
+
+        return {
+          auth: {
+            password: env.mail.password,
+            user: env.mail.user,
+          },
+          host: env.mail.host,
+          port: env.mail.port,
+          useTls: env.mail.useTls,
+        };
+      },
+    }),
+    new PrismaContainerModule(),
+  );
+
+  return container;
+}

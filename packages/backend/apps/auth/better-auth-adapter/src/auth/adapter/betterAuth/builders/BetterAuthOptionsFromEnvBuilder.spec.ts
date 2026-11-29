@@ -13,7 +13,7 @@ vitest.mock(import('better-auth/plugins'));
 vitest.mock(import('better-auth/adapters/prisma'));
 
 import { type FindManyUsersOutputPort } from '@multi-tenant-auth-service/auth-application';
-import { PrismaClient } from '@multi-tenant-auth-service/auth-prisma-adapter';
+import { type PrismaClient } from '@multi-tenant-auth-service/auth-prisma-adapter';
 import { type MailDeliveryOutputPort } from '@multi-tenant-auth-service/mail-application';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import {
@@ -34,6 +34,7 @@ describe(BetterAuthOptionsFromEnvBuilder, () => {
   let findManyUsersOutputPortFixture: FindManyUsersOutputPort;
   let mailDeliveryOutputPortMock: Mocked<MailDeliveryOutputPort>;
   let mailDeliveryOptionsFromSendOtpMailOptionsBuilder: Mocked<MailDeliveryOptionsFromSendOtpMailOptionsBuilder>;
+  let prismaClientFixture: PrismaClient;
 
   let betterAuthOptionsFromEnvBuilder: BetterAuthOptionsFromEnvBuilder;
 
@@ -49,10 +50,13 @@ describe(BetterAuthOptionsFromEnvBuilder, () => {
       Mocked<MailDeliveryOptionsFromSendOtpMailOptionsBuilder>
     > as Mocked<MailDeliveryOptionsFromSendOtpMailOptionsBuilder>;
 
+    prismaClientFixture = Symbol() as unknown as PrismaClient;
+
     betterAuthOptionsFromEnvBuilder = new BetterAuthOptionsFromEnvBuilder(
       findManyUsersOutputPortFixture,
       mailDeliveryOutputPortMock,
       mailDeliveryOptionsFromSendOtpMailOptionsBuilder,
+      prismaClientFixture,
     );
   });
 
@@ -93,7 +97,7 @@ describe(BetterAuthOptionsFromEnvBuilder, () => {
 
       it('should call prismaAdapter()', () => {
         expect(prismaAdapter).toHaveBeenCalledExactlyOnceWith(
-          expect.any(PrismaClient),
+          prismaClientFixture,
           {
             provider: 'postgresql',
           },

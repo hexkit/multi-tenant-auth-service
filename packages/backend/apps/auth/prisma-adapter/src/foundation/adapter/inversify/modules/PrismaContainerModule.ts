@@ -1,7 +1,10 @@
+import { PrismaContainerModule as InversifyPrismaContainerModule } from '@inversifyjs/prisma';
 import {
   findManyUsersOutputPortSymbol,
   updateManyUsersOutputPortSymbol,
 } from '@multi-tenant-auth-service/auth-application';
+import { EnvironmentService } from '@multi-tenant-auth-service/auth-env';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
 
 import { PrismaClient } from '../../../../../generated/index.js';
@@ -13,12 +16,13 @@ import { UserPrismaUpdateManyArgsDataFromUserSetQueryBuilder } from '../../../..
 import { UserPrismaUpdateManyArgsFromUserUpdateQueryBuilder } from '../../../../user/adapter/prisma/builders/UserPrismaUpdateManyArgsFromUserUpdateQueryBuilder.js';
 
 export class PrismaContainerModule extends ContainerModule {
+  readonly #inversifyPrismaContainerModule: InversifyPrismaContainerModule<
+    { connectionString: string },
+    (environmentService: EnvironmentService) => { connectionString: string }
+  >;
+
   constructor() {
     super((options: ContainerModuleLoadOptions) => {
-      options
-        .bind(PrismaClient)
-        .toResolvedValue(() => new PrismaClient())
-        .inSingletonScope();
       options.bind(UserFromUserPrismaBuilder).toSelf().inSingletonScope();
       options
         .bind(UserPrismaFindManyArgsFromUserFindQueryBuilder)
@@ -42,5 +46,30 @@ export class PrismaContainerModule extends ContainerModule {
         .to(UpdateManyUsersPrismaAdapter)
         .inSingletonScope();
     });
+
+    this.#inversifyPrismaContainerModule = new InversifyPrismaContainerModule({
+      adapter: {
+        build: (options: { connectionString: string }) => new PrismaPg(options),
+      },
+      options: {
+        factory: (
+          environmentService: EnvironmentService,
+        ): { connectionString: string } => ({
+          connectionString:
+            environmentService.getEnvironment().databaseConnectionString,
+        }),
+        params: [EnvironmentService],
+      },
+      PrismaClient,
+    });
+  }
+
+  public override async load(
+    options: ContainerModuleLoadOptions,
+  ): Promise<void> {
+    await Promise.all([
+      super.load(options),
+      this.#inversifyPrismaContainerModule.load(options),
+    ]);
   }
 }
