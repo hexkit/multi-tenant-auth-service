@@ -11,6 +11,7 @@ services:
       - '5432:5432'
     volumes:
       - db:/var/lib/postgresql
+      - ./init/01-create-shadow-db.sql:/docker-entrypoint-initdb.d/01-create-shadow-db.sql:ro
 
 networks:
   auth_service_network:

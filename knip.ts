@@ -30,10 +30,9 @@ export default {
     "packages/backend/apps/*/*": defaultWorkspaceProjectConfig,
     "packages/backend/apps/auth/prisma-adapter": {
       ...defaultWorkspaceProjectConfig,
-      entry: [...defaultWorkspaceProjectConfig.entry, "generated/**/*.js"],
+      entry: [...defaultWorkspaceProjectConfig.entry, "generated/**/*.js", "src/bin/**/*.ts"],
       ignoreDependencies: [
         ...defaultWorkspaceProjectConfig.ignoreDependencies,
-        "@prisma/adapter-pg",
         "@prisma/client",
         "dotenv",
       ],

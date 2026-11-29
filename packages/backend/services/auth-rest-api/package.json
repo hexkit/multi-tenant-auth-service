@@ -57,6 +57,7 @@
   "scripts": {
     "build": "tsc",
     "build:clean": "rimraf lib",
+    "db:migrate": "auth-prisma-migrate",
     "db:schemas:generate": "node ./lib/app/scripts/generateBetterAuthPrismaSchema.mjs",
     "format": "oxfmt --write ./src",
     "lint": "oxlint ./src",
