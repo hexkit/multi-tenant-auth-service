@@ -34,7 +34,7 @@
     "@prisma/migrate": "7.10.1",
     "dotenv": "^18.0.10",
     "inversify": "^8.3.0",
-    "yargs": "17.7.2"
+    "yargs": "18.2.0"
   },
   "devEngines": {
     "node": "^24.10.0",
