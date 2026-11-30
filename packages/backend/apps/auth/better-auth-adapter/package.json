@@ -26,7 +26,7 @@
     "@multi-tenant-auth-service/auth-prisma-adapter": "workspace:*",
     "@multi-tenant-auth-service/mail-application": "workspace:*",
     "@inversifyjs/prisma": "1.0.0",
-    "better-auth": "^1.7.28",
+    "better-auth": "^1.7.29",
     "inversify": "^8.3.0"
   },
   "devEngines": {
