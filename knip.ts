@@ -28,6 +28,7 @@ export default {
       project: [],
     },
     "packages/backend/apps/*/*": defaultWorkspaceProjectConfig,
+    "packages/backend/libraries/*": defaultWorkspaceProjectConfig,
     "packages/backend/apps/auth/prisma-adapter": {
       ...defaultWorkspaceProjectConfig,
       entry: [...defaultWorkspaceProjectConfig.entry, "generated/**/*.js", "src/bin/**/*.ts"],

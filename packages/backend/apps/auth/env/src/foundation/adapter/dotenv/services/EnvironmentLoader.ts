@@ -1,4 +1,4 @@
-import { DotEnvLoader } from '@hexkit/dotenv';
+import { DotEnvLoader } from '@multi-tenant-auth-service/dotenv-adapter';
 import { bool, cleanEnv, json, num, str, url } from 'envalid';
 import { injectable } from 'inversify';
 
