@@ -1,5 +1,5 @@
-import { type Builder } from '@hexkit/patterns';
 import { type UserSetQuery } from '@multi-tenant-auth-service/auth-domain';
+import { type Builder } from '@multi-tenant-auth-service/patterns';
 import { injectable } from 'inversify';
 
 import { type UserPrismaUpdateManyArgsData } from '../models/UserPrismaUpdateManyArgsData.js';

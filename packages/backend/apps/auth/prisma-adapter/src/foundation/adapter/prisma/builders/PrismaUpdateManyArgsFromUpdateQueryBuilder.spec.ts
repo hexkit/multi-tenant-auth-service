@@ -8,7 +8,7 @@ import {
   vitest,
 } from 'vitest';
 
-import { type Builder } from '@hexkit/patterns';
+import { type Builder } from '@multi-tenant-auth-service/patterns';
 
 import {
   type BasePrismaUpdateManyArgs,

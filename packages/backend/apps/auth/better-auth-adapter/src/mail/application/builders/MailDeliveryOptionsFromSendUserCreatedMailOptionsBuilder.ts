@@ -1,9 +1,9 @@
-import { type Builder } from '@hexkit/patterns';
 import {
   type Environment,
   EnvironmentService,
 } from '@multi-tenant-auth-service/auth-env';
 import { type MailDeliveryOptions } from '@multi-tenant-auth-service/mail-application';
+import { type Builder } from '@multi-tenant-auth-service/patterns';
 import { inject, injectable } from 'inversify';
 
 import { type SendUserCreatedMailOptions } from '../models/SendUserCreatedMailOptions.js';

@@ -5,10 +5,10 @@
   },
   "description": "Prisma adapter package for the auth service",
   "devDependencies": {
-    "@hexkit/patterns": "0.2.1",
     "@inversifyjs/foundation-typescript-config": "0.2.1",
     "@inversifyjs/foundation-vitest-config": "0.2.4",
     "@multi-tenant-auth-service/auth-domain": "workspace:*",
+    "@multi-tenant-auth-service/patterns": "workspace:*",
     "@types/node": "26.6.11",
     "@types/yargs": "17.0.35",
     "@vitest/coverage-v8": "5.1.2",

@@ -1,9 +1,9 @@
-import { type Builder } from '@hexkit/patterns';
 import {
   type UserFindQuery,
   type UserSetQuery,
   type UserUpdateQuery,
 } from '@multi-tenant-auth-service/auth-domain';
+import { type Builder } from '@multi-tenant-auth-service/patterns';
 import { inject, injectable } from 'inversify';
 
 import { type Prisma } from '../../../../../generated/index.js';
