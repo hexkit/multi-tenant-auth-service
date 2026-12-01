@@ -1,4 +1,4 @@
-import { type Builder } from '@hexkit/patterns';
+import { type Builder } from '@multi-tenant-auth-service/patterns';
 
 interface UpdateQuery<TFindQuery, TSetQuery> {
   findQuery: TFindQuery;

@@ -1,4 +1,3 @@
-import { type Builder } from '@hexkit/patterns';
 import { injectPrismaClient } from '@inversifyjs/prisma';
 import {
   type FindManyUsersOutputPort,
@@ -10,6 +9,7 @@ import {
   type MailDeliveryOutputPort,
   mailDeliveryOutputPortSymbol,
 } from '@multi-tenant-auth-service/mail-application';
+import { type Builder } from '@multi-tenant-auth-service/patterns';
 import {
   type BetterAuthOptions,
   type PrettifyDeep,

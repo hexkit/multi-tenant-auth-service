@@ -1,5 +1,5 @@
-import { type Builder } from '@hexkit/patterns';
 import { type User } from '@multi-tenant-auth-service/auth-domain';
+import { type Builder } from '@multi-tenant-auth-service/patterns';
 import { injectable } from 'inversify';
 
 import { type User as PrismaUser } from '../../../../../generated/index.js';
