@@ -2,15 +2,15 @@
   "name": "root",
   "devDependencies": {
     "@changesets/cli": "3.1.0",
-    "@commitlint/cli": "21.2.4",
-    "@commitlint/config-conventional": "21.2.4",
-    "@commitlint/prompt-cli": "21.2.4",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@commitlint/prompt-cli": "21.3.0",
     "@hexkit/instructions": "~0.4.0",
     "@inversifyjs/foundation-changelog-generator": "0.2.2",
     "@multi-tenant-auth-service/scripts": "workspace:*",
     "husky": "9.1.7",
     "knip": "6.49.0",
-    "lint-staged": "17.6.2",
+    "lint-staged": "17.6.3",
     "turbo": "2.11.13"
   },
   "scripts": {
