@@ -1,5 +1,8 @@
 import { serve } from '@hono/node-server';
-import { InversifyHonoHttpAdapter } from '@inversifyjs/http-hono';
+import {
+  CorsMiddleware,
+  InversifyHonoHttpAdapter,
+} from '@inversifyjs/http-hono';
 import { ConsoleLogger } from '@inversifyjs/logger';
 import {
   type Environment,
@@ -18,6 +21,8 @@ async function main(): Promise<void> {
       logger: new ConsoleLogger(),
     },
   );
+
+  httpAdapter.applyGlobalMiddleware(CorsMiddleware);
 
   const environment: Environment = container
     .get(EnvironmentService)

@@ -7,19 +7,20 @@ import {
 } from '@multi-tenant-auth-service/auth-env';
 import { type MailDeliveryOptions } from '@multi-tenant-auth-service/mail-application';
 
-import { type SendUserCreatedMailOptions } from '../models/SendUserCreatedMailOptions.js';
-import { MailDeliveryOptionsFromSendUserCreatedMailOptionsBuilder } from './MailDeliveryOptionsFromSendUserCreatedMailOptionsBuilder.js';
+import { type SendEmailVerificationMailOptions } from '../models/SendEmailVerificationMailOptions.js';
+import { MailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder } from './MailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder.js';
 
-describe(MailDeliveryOptionsFromSendUserCreatedMailOptionsBuilder, () => {
+describe(MailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder, () => {
   let environmentFixture: Environment;
 
   let environmentServiceMock: Mocked<EnvironmentService>;
-  let mailDeliveryOptionsFromSendUserCreatedMailOptionsBuilder: MailDeliveryOptionsFromSendUserCreatedMailOptionsBuilder;
+  let mailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder: MailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder;
 
   beforeAll(() => {
     environmentFixture = {
       mail: {
         defaultAddress: 'default@example.com',
+        verificationCallbackUrl: 'http://localhost:3000/verify-email',
       } as Partial<MailConfig>,
     } as Partial<Environment> as Environment;
 
@@ -29,20 +30,19 @@ describe(MailDeliveryOptionsFromSendUserCreatedMailOptionsBuilder, () => {
 
     environmentServiceMock.getEnvironment.mockReturnValue(environmentFixture);
 
-    mailDeliveryOptionsFromSendUserCreatedMailOptionsBuilder =
-      new MailDeliveryOptionsFromSendUserCreatedMailOptionsBuilder(
+    mailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder =
+      new MailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder(
         environmentServiceMock,
       );
   });
 
   describe('.build', () => {
-    let sendUserCreatedMailOptionsFixture: SendUserCreatedMailOptions;
+    let sendEmailVerificationMailOptionsFixture: SendEmailVerificationMailOptions;
 
     beforeAll(() => {
-      sendUserCreatedMailOptionsFixture = {
+      sendEmailVerificationMailOptionsFixture = {
         email: 'mail@example.com',
-        name: 'username',
-        password: 'initial-password',
+        token: 'verification-token',
       };
     });
 
@@ -50,19 +50,20 @@ describe(MailDeliveryOptionsFromSendUserCreatedMailOptionsBuilder, () => {
       let result: unknown;
 
       beforeAll(() => {
-        result = mailDeliveryOptionsFromSendUserCreatedMailOptionsBuilder.build(
-          sendUserCreatedMailOptionsFixture,
-        );
+        result =
+          mailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder.build(
+            sendEmailVerificationMailOptionsFixture,
+          );
       });
 
       it('should return MailDeliveryOptions', () => {
         const expected: MailDeliveryOptions = {
           from: environmentFixture.mail.defaultAddress,
           html: expect.stringContaining(
-            sendUserCreatedMailOptionsFixture.password,
+            `${environmentFixture.mail.verificationCallbackUrl}?token=${sendEmailVerificationMailOptionsFixture.token}`,
           ) as string,
           subject: expect.any(String) as string,
-          to: [sendUserCreatedMailOptionsFixture.email],
+          to: [sendEmailVerificationMailOptionsFixture.email],
         };
 
         expect(result).toStrictEqual(expected);

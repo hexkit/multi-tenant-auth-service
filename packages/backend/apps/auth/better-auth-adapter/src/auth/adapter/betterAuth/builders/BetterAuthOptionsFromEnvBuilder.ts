@@ -25,6 +25,7 @@ import {
 } from 'better-auth/plugins';
 import { inject, injectable } from 'inversify';
 
+import { MailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder } from '../../../../mail/application/builders/MailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder.js';
 import { MailDeliveryOptionsFromSendOtpMailOptionsBuilder } from '../../../../mail/application/builders/MailDeliveryOptionsFromSendOtpMailOptionsBuilder.js';
 import { type AppBetterAuthOptions } from '../models/AppBetterAuthOptions.js';
 
@@ -34,6 +35,7 @@ const BETTER_AUTH_ADMIN_ROLE: string = 'admin';
 export class BetterAuthOptionsFromEnvBuilder implements Builder<AppBetterAuthOptions> {
   readonly #findManyUsersOutputPort: FindManyUsersOutputPort;
   readonly #mailDeliveryOutputPort: MailDeliveryOutputPort;
+  readonly #mailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder: MailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder;
   readonly #mailDeliveryOptionsFromSendOtpMailOptionsBuilder: MailDeliveryOptionsFromSendOtpMailOptionsBuilder;
   readonly #prismaClient: PrismaClient;
 
@@ -42,6 +44,8 @@ export class BetterAuthOptionsFromEnvBuilder implements Builder<AppBetterAuthOpt
     findManyUsersOutputPort: FindManyUsersOutputPort,
     @inject(mailDeliveryOutputPortSymbol)
     mailDeliveryOutputPort: MailDeliveryOutputPort,
+    @inject(MailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder)
+    mailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder: MailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder,
     @inject(MailDeliveryOptionsFromSendOtpMailOptionsBuilder)
     mailDeliveryOptionsFromSendOtpMailOptionsBuilder: MailDeliveryOptionsFromSendOtpMailOptionsBuilder,
     @injectPrismaClient
@@ -49,6 +53,8 @@ export class BetterAuthOptionsFromEnvBuilder implements Builder<AppBetterAuthOpt
   ) {
     this.#findManyUsersOutputPort = findManyUsersOutputPort;
     this.#mailDeliveryOutputPort = mailDeliveryOutputPort;
+    this.#mailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder =
+      mailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder;
     this.#mailDeliveryOptionsFromSendOtpMailOptionsBuilder =
       mailDeliveryOptionsFromSendOtpMailOptionsBuilder;
     this.#prismaClient = prismaClient;
@@ -61,6 +67,19 @@ export class BetterAuthOptionsFromEnvBuilder implements Builder<AppBetterAuthOpt
       }),
       emailAndPassword: {
         enabled: true,
+        requireEmailVerification: true,
+      },
+      emailVerification: {
+        sendVerificationEmail: async ({ token, user }): Promise<void> => {
+          await this.#mailDeliveryOutputPort.send(
+            this.#mailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder.build(
+              {
+                email: user.email,
+                token,
+              },
+            ),
+          );
+        },
       },
       logger: {
         disabled: false,

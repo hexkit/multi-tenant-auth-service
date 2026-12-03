@@ -1,8 +1,8 @@
 import { betterAuth } from 'better-auth';
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
 
+import { MailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder } from '../../../../mail/application/builders/MailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder.js';
 import { MailDeliveryOptionsFromSendOtpMailOptionsBuilder } from '../../../../mail/application/builders/MailDeliveryOptionsFromSendOtpMailOptionsBuilder.js';
-import { MailDeliveryOptionsFromSendUserCreatedMailOptionsBuilder } from '../../../../mail/application/builders/MailDeliveryOptionsFromSendUserCreatedMailOptionsBuilder.js';
 import { BetterAuthOptionsFromEnvBuilder } from '../../betterAuth/builders/BetterAuthOptionsFromEnvBuilder.js';
 import { type AppBetterAuthOptions } from '../../betterAuth/models/AppBetterAuthOptions.js';
 import { type BetterAuth } from '../../betterAuth/models/BetterAuth.js';
@@ -12,12 +12,12 @@ export class BetterAuthContainerModule extends ContainerModule {
   constructor() {
     super((containerModuleLoadOptions: ContainerModuleLoadOptions) => {
       containerModuleLoadOptions
-        .bind(MailDeliveryOptionsFromSendOtpMailOptionsBuilder)
+        .bind(MailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder)
         .toSelf()
         .inSingletonScope();
 
       containerModuleLoadOptions
-        .bind(MailDeliveryOptionsFromSendUserCreatedMailOptionsBuilder)
+        .bind(MailDeliveryOptionsFromSendOtpMailOptionsBuilder)
         .toSelf()
         .inSingletonScope();
 

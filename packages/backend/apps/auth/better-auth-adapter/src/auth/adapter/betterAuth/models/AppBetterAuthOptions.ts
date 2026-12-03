@@ -12,6 +12,14 @@ export interface AppBetterAuthOptions extends BetterAuthOptions {
   database: (options: BetterAuthOptions) => DBAdapter;
   emailAndPassword: {
     enabled: true;
+    requireEmailVerification: true;
+  };
+  emailVerification: {
+    sendVerificationEmail: NonNullable<
+      NonNullable<
+        BetterAuthOptions['emailVerification']
+      >['sendVerificationEmail']
+    >;
   };
   logger: Logger;
   plugins: [

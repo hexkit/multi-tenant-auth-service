@@ -5,19 +5,17 @@ export interface MailConfig {
   port: number;
   user: string;
   useTls: boolean;
-}
-
-export interface SuperAdmin {
-  email: string;
-  name: string;
+  verificationCallbackUrl: string;
 }
 
 export interface Environment {
-  apiKey: string;
+  corsAllowHeaders: string[];
+  corsAllowMethods: string[];
+  corsCredentials: boolean;
+  corsExposeHeaders: string[];
   corsOrigins: string[];
   databaseConnectionString: string;
   host: string;
   mail: MailConfig;
   port: number;
-  superAdminList: SuperAdmin[];
 }

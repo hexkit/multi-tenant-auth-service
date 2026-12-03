@@ -1,4 +1,4 @@
-import { FindFirstPrismaService } from '@hexkit/prisma';
+import { FindFirstPrismaService } from '@multi-tenant-auth-service/prisma';
 
 import { type PrismaClient } from '../../../../../generated/index.js';
 import type * as runtime from '../../../../../generated/runtime/client.js';

@@ -24,7 +24,10 @@ export class EnvironmentLoader extends DotEnvLoader<Environment> {
 
   protected _parseEnv(env: Record<string, string>): Environment {
     const rawEnv: EnvironmentRaw = cleanEnv(env, {
-      AUTH_API_KEY: str(),
+      AUTH_CORS_ALLOW_HEADERS: json(),
+      AUTH_CORS_ALLOW_METHODS: json(),
+      AUTH_CORS_CREDENTIALS: bool(),
+      AUTH_CORS_EXPOSE_HEADERS: json(),
       AUTH_CORS_ORIGINS: json(),
       AUTH_DATABASE_CONNECTION_STRING: url(),
       AUTH_HOST: str(),
@@ -34,12 +37,15 @@ export class EnvironmentLoader extends DotEnvLoader<Environment> {
       AUTH_MAIL_PORT: num(),
       AUTH_MAIL_USE_TLS: bool(),
       AUTH_MAIL_USER: str({ default: '' }),
+      AUTH_MAIL_VERIFICATION_CALLBACK_URL: url(),
       AUTH_PORT: num(),
-      AUTH_SUPER_ADMIN_LIST: json(),
     });
 
     return {
-      apiKey: rawEnv.AUTH_API_KEY,
+      corsAllowHeaders: rawEnv.AUTH_CORS_ALLOW_HEADERS,
+      corsAllowMethods: rawEnv.AUTH_CORS_ALLOW_METHODS,
+      corsCredentials: rawEnv.AUTH_CORS_CREDENTIALS,
+      corsExposeHeaders: rawEnv.AUTH_CORS_EXPOSE_HEADERS,
       corsOrigins: rawEnv.AUTH_CORS_ORIGINS,
       databaseConnectionString: rawEnv.AUTH_DATABASE_CONNECTION_STRING,
       host: rawEnv.AUTH_HOST,
@@ -50,9 +56,9 @@ export class EnvironmentLoader extends DotEnvLoader<Environment> {
         port: rawEnv.AUTH_MAIL_PORT,
         user: rawEnv.AUTH_MAIL_USER,
         useTls: rawEnv.AUTH_MAIL_USE_TLS,
+        verificationCallbackUrl: rawEnv.AUTH_MAIL_VERIFICATION_CALLBACK_URL,
       },
       port: rawEnv.AUTH_PORT,
-      superAdminList: rawEnv.AUTH_SUPER_ADMIN_LIST,
     };
   }
 

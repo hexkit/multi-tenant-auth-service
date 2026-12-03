@@ -21,12 +21,12 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@hexkit/prisma": "~0.2.1",
     "@inversifyjs/foundation-oxfmt-config": "0.2.0",
     "@inversifyjs/foundation-oxlint-config": "0.2.0",
     "@inversifyjs/prisma": "1.0.0",
     "@multi-tenant-auth-service/auth-application": "workspace:*",
     "@multi-tenant-auth-service/auth-env": "workspace:*",
+    "@multi-tenant-auth-service/prisma": "workspace:*",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@prisma/client-runtime-utils": "^7.10.1",

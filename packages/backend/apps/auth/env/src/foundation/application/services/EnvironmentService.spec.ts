@@ -11,7 +11,10 @@ describe(EnvironmentService, () => {
 
   beforeAll(() => {
     const environmentFixture: Environment = {
-      apiKey: 'test-api-key',
+      corsAllowHeaders: ['Content-Type', 'Authorization'],
+      corsAllowMethods: ['GET', 'POST', 'OPTIONS'],
+      corsCredentials: true,
+      corsExposeHeaders: ['Content-Length'],
       corsOrigins: ['http://localhost:3000'],
       databaseConnectionString: 'postgresql://user:pass@localhost:5432/db',
       host: '127.0.0.1',
@@ -22,9 +25,9 @@ describe(EnvironmentService, () => {
         port: 1025,
         user: 'user',
         useTls: false,
+        verificationCallbackUrl: 'http://localhost:3000/verify-email',
       },
       port: 3001,
-      superAdminList: [{ email: 'admin@example.com', name: 'Admin' }],
     };
 
     environmentLoaderMock = {

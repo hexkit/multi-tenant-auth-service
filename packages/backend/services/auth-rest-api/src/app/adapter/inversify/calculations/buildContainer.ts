@@ -17,10 +17,13 @@ import { PrismaContainerModule } from '@multi-tenant-auth-service/auth-prisma-ad
 import { type MailClientOptions } from '@multi-tenant-auth-service/mail-application';
 import { Container } from 'inversify';
 
+import { AppContainerModule } from '../modules/AppContainerModule.js';
+
 export async function buildContainer(): Promise<Container> {
   const container = new Container();
 
   await container.loadAsync(
+    new AppContainerModule(),
     new BetterAuthContainerModule(),
     new BetterAuthHonoContainerModule<
       AppBetterAuthOptions,

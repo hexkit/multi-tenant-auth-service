@@ -14,7 +14,11 @@ vitest.mock(import('better-auth/adapters/prisma'));
 
 import { type FindManyUsersOutputPort } from '@multi-tenant-auth-service/auth-application';
 import { type PrismaClient } from '@multi-tenant-auth-service/auth-prisma-adapter';
-import { type MailDeliveryOutputPort } from '@multi-tenant-auth-service/mail-application';
+import {
+  type MailDeliveryOptions,
+  type MailDeliveryOutputPort,
+} from '@multi-tenant-auth-service/mail-application';
+import { type User } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import {
   admin,
@@ -24,6 +28,7 @@ import {
   twoFactor,
 } from 'better-auth/plugins';
 
+import { type MailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder } from '../../../../mail/application/builders/MailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder.js';
 import { type MailDeliveryOptionsFromSendOtpMailOptionsBuilder } from '../../../../mail/application/builders/MailDeliveryOptionsFromSendOtpMailOptionsBuilder.js';
 import { type AppBetterAuthOptions } from '../models/AppBetterAuthOptions.js';
 import { BetterAuthOptionsFromEnvBuilder } from './BetterAuthOptionsFromEnvBuilder.js';
@@ -33,6 +38,7 @@ type PrismaAdapterResult = ReturnType<typeof prismaAdapter>;
 describe(BetterAuthOptionsFromEnvBuilder, () => {
   let findManyUsersOutputPortFixture: FindManyUsersOutputPort;
   let mailDeliveryOutputPortMock: Mocked<MailDeliveryOutputPort>;
+  let mailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder: Mocked<MailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder>;
   let mailDeliveryOptionsFromSendOtpMailOptionsBuilder: Mocked<MailDeliveryOptionsFromSendOtpMailOptionsBuilder>;
   let prismaClientFixture: PrismaClient;
 
@@ -44,6 +50,11 @@ describe(BetterAuthOptionsFromEnvBuilder, () => {
     mailDeliveryOutputPortMock = {
       send: vitest.fn(),
     };
+    mailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder = {
+      build: vitest.fn(),
+    } as Partial<
+      Mocked<MailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder>
+    > as Mocked<MailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder>;
     mailDeliveryOptionsFromSendOtpMailOptionsBuilder = {
       build: vitest.fn(),
     } as Partial<
@@ -55,6 +66,7 @@ describe(BetterAuthOptionsFromEnvBuilder, () => {
     betterAuthOptionsFromEnvBuilder = new BetterAuthOptionsFromEnvBuilder(
       findManyUsersOutputPortFixture,
       mailDeliveryOutputPortMock,
+      mailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder,
       mailDeliveryOptionsFromSendOtpMailOptionsBuilder,
       prismaClientFixture,
     );
@@ -69,7 +81,7 @@ describe(BetterAuthOptionsFromEnvBuilder, () => {
       let openApiResult: ReturnType<typeof openAPI>;
       let twoFactorResult: ReturnType<typeof twoFactor>;
 
-      let result: unknown;
+      let result: AppBetterAuthOptions;
 
       beforeAll(() => {
         prismaAdapterResult = Symbol() as unknown as PrismaAdapterResult;
@@ -129,6 +141,12 @@ describe(BetterAuthOptionsFromEnvBuilder, () => {
           database: prismaAdapterResult,
           emailAndPassword: {
             enabled: true,
+            requireEmailVerification: true,
+          },
+          emailVerification: {
+            sendVerificationEmail: expect.any(
+              Function,
+            ) as AppBetterAuthOptions['emailVerification']['sendVerificationEmail'],
           },
           logger: {
             disabled: false,
@@ -145,6 +163,56 @@ describe(BetterAuthOptionsFromEnvBuilder, () => {
         };
 
         expect(result).toStrictEqual(expected);
+      });
+
+      describe('.emailVerification.sendVerificationEmail', () => {
+        describe('when called', () => {
+          let emailFixture: string;
+          let tokenFixture: string;
+          let mailDeliveryOptionsFixture: MailDeliveryOptions;
+
+          beforeAll(async () => {
+            emailFixture = 'mail@example.com';
+            tokenFixture = 'verification-token';
+            mailDeliveryOptionsFixture = {
+              from: 'from@example.com',
+              subject: 'Email verification',
+              to: [emailFixture],
+            };
+
+            mailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder.build.mockReturnValueOnce(
+              mailDeliveryOptionsFixture,
+            );
+
+            await result.emailVerification.sendVerificationEmail({
+              token: tokenFixture,
+              url: 'https://auth.example.com/api/auth/verify-email?token=verification-token',
+              user: {
+                email: emailFixture,
+                name: 'username',
+              } as User,
+            });
+          });
+
+          afterAll(() => {
+            vitest.clearAllMocks();
+          });
+
+          it('should call mailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder.build()', () => {
+            expect(
+              mailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder.build,
+            ).toHaveBeenCalledExactlyOnceWith({
+              email: emailFixture,
+              token: tokenFixture,
+            });
+          });
+
+          it('should call mailDeliveryOutputPort.send()', () => {
+            expect(
+              mailDeliveryOutputPortMock.send,
+            ).toHaveBeenCalledExactlyOnceWith(mailDeliveryOptionsFixture);
+          });
+        });
       });
     });
   });

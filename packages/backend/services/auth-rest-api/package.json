@@ -62,6 +62,7 @@
     "format": "oxfmt --write ./src",
     "lint": "oxlint ./src",
     "prebuild": "pnpm run build:clean",
+    "serve": "node ./lib/index.js",
     "test": "vitest run",
     "test:integration": "pnpm run test --project Integration",
     "test:coverage": "pnpm run test:unit --coverage",

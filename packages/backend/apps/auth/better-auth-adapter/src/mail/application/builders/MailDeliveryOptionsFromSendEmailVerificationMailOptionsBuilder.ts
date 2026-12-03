@@ -6,16 +6,18 @@ import { type MailDeliveryOptions } from '@multi-tenant-auth-service/mail-applic
 import { type Builder } from '@multi-tenant-auth-service/patterns';
 import { inject, injectable } from 'inversify';
 
-import { type SendUserCreatedMailOptions } from '../models/SendUserCreatedMailOptions.js';
+import { type SendEmailVerificationMailOptions } from '../models/SendEmailVerificationMailOptions.js';
 
-const SUBJECT: string = 'User Account Created';
+const SUBJECT: string = 'Email verification';
+const TOKEN_QUERY_PARAM: string = 'token';
 
 @injectable()
-export class MailDeliveryOptionsFromSendUserCreatedMailOptionsBuilder implements Builder<
+export class MailDeliveryOptionsFromSendEmailVerificationMailOptionsBuilder implements Builder<
   MailDeliveryOptions,
-  [SendUserCreatedMailOptions]
+  [SendEmailVerificationMailOptions]
 > {
   readonly #sourceMailAddress: string;
+  readonly #verificationCallbackUrl: string;
 
   constructor(
     @inject(EnvironmentService)
@@ -24,9 +26,10 @@ export class MailDeliveryOptionsFromSendUserCreatedMailOptionsBuilder implements
     const environment: Environment = environmentService.getEnvironment();
 
     this.#sourceMailAddress = environment.mail.defaultAddress;
+    this.#verificationCallbackUrl = environment.mail.verificationCallbackUrl;
   }
 
-  public build(options: SendUserCreatedMailOptions): MailDeliveryOptions {
+  public build(options: SendEmailVerificationMailOptions): MailDeliveryOptions {
     return {
       from: this.#sourceMailAddress,
       html: this.#buildHtmlMessage(options),
@@ -35,7 +38,9 @@ export class MailDeliveryOptionsFromSendUserCreatedMailOptionsBuilder implements
     };
   }
 
-  #buildHtmlMessage(options: SendUserCreatedMailOptions): string {
+  #buildHtmlMessage(options: SendEmailVerificationMailOptions): string {
+    const verificationUrl: string = this.#buildVerificationUrl(options.token);
+
     return `<!DOCTYPE html>
 <html lang="en">
   <head>
@@ -50,12 +55,20 @@ export class MailDeliveryOptionsFromSendUserCreatedMailOptionsBuilder implements
           <td style="padding-bottom: 6px; padding-top: 38px;">
             Dear user,
             <br>
-            A new account has been created for you. The initial password for your account is ${options.password}. Please change it after your first sign-in.
+            An email verification has been requested. Please verify your email address by visiting <a href="${verificationUrl}">${verificationUrl}</a>.
           </td>
         </tr>
       </tbody>
     </table>
   </body>
 </html>`;
+  }
+
+  #buildVerificationUrl(token: string): string {
+    const verificationUrl: URL = new URL(this.#verificationCallbackUrl);
+
+    verificationUrl.searchParams.set(TOKEN_QUERY_PARAM, token);
+
+    return verificationUrl.toString();
   }
 }
